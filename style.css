@@ -71,7 +71,7 @@ header { position:relative; z-index:3 }
 .bar { height:96px; justify-content:space-between; gap:24px; border-bottom:1px solid var(--line) }
 .brand { gap:10px; font-weight:720; font-size:clamp(21px,1.7vw,26px); white-space:nowrap; letter-spacing:-.056em; line-height:1 }
 .brand img { width:1.85em }
-nav { gap:clamp(24px,2.9vw,46px); font-weight:550; font-size:16px; margin-right:4vw }
+nav { gap:clamp(22px,2.5vw,40px); font-weight:550; font-size:16px; margin-right:2vw; white-space:nowrap }
 nav a:hover,summary:hover,.dropdown[open] summary { color:#a13d12 }
 nav>a,summary { padding-block:10px; position:relative }
 nav>a[aria-current]::after,summary.active::after { content:""; position:absolute; bottom:3px; left:0; width:100%; height:2px; background:var(--orange) }
@@ -185,12 +185,45 @@ figcaption button:hover { background:var(--green); color:white; border-color:var
 blockquote { margin:20px 0 0; padding-left:22px; border-left:3px solid var(--orange); font-size:clamp(18px,1.5vw,23px); letter-spacing:-.02em }
 footer { border-top:1px solid var(--line) }
 
+/* Computer catalog */
+.featured-products { border-bottom:1px solid var(--line) }
+.product-heading,.filters { display:flex; flex-wrap:wrap; align-items:center; gap:24px; margin-bottom:40px }
+.product-heading { justify-content:space-between }
+.catalog h1 { font-size:clamp(44px,5.5vw,80px) }
+.filters { gap:10px; margin-top:36px }
+.filters button { background:none; border:1px solid #99a99e; padding:10px 18px; border-radius:40px; font-weight:550 }
+.filters button:hover { background:var(--tint) }
+.filters button[aria-pressed=true] { background:var(--green); color:white; border-color:var(--green) }
+.product-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:44px 2vw }
+.product-open { display:block; text-align:left; width:100%; background:none; border:0; padding:0 }
+.product-open img,.product-images img {
+  width:100%; aspect-ratio:1; object-fit:contain; border-radius:12px; background:white
+}
+.product-open img { border:1px solid var(--line); transition:transform .2s,border-color .2s }
+.product-open:hover img { transform:translateY(-4px); border-color:var(--green) }
+.product-open span { display:block; margin:18px 0 6px; font-size:12px; font-weight:650; letter-spacing:.08em; text-transform:uppercase; color:#9d411b }
+.product-open strong { display:flex; justify-content:space-between; align-items:start; gap:8px; font:450 clamp(23px,1.9vw,30px)/1.12 var(--display); letter-spacing:-.025em }
+.product-open .icon { width:.85em; height:.85em }
+.product-open:hover .icon { color:var(--orange) }
+body:has(.product-dialog[open]) { overflow:hidden }
+.product-dialog { padding:0; border:0; border-radius:16px; color:var(--ink); background:var(--paper); width:min(92%,910px); max-height:92dvh }
+.product-dialog::backdrop { background:#09291fcc }
+.close-product { position:absolute; top:12px; right:12px; padding:0; border:1px solid var(--line); background:var(--paper); border-radius:50%; width:42px; height:42px; font-size:28px; line-height:1 }
+.product-detail { display:grid; grid-template-columns:1.2fr 1fr; align-items:center; padding:clamp(28px,4vw,52px); gap:5% }
+.product-images { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; min-width:0 }
+.product-images .product-main { grid-column:1/-1 }
+.product-images button { border:1px solid var(--line); border-radius:12px; padding:0; background:white }
+.product-images button:hover { border-color:var(--orange) }
+.product-info h2 { font-size:clamp(34px,3.6vw,52px) }
+.product-info .button { margin-top:24px }
+#inquiry { scroll-margin-top:24px }
+
 /* Contact */
 .split.contact { align-items:start; padding-block:clamp(52px,5vw,86px); gap:9% }
 .contact h1 { font-size:clamp(56px,6vw,92px) }
 .contact p { max-width:25em }
 address { font-style:normal; margin:36px 0; display:grid; gap:26px }
-address a { display:flex; align-items:flex-start; gap:18px; width:fit-content; overflow-wrap:anywhere }
+address > * { display:flex; align-items:flex-start; gap:18px; width:fit-content; overflow-wrap:anywhere }
 address b { display:block; margin-bottom:2px }
 address span { max-width:295px }
 address svg.icon { color:var(--green); background:var(--tint); padding:13px; width:50px; height:50px; border-radius:16px }
@@ -212,9 +245,15 @@ footer a:not(.brand):hover { color:var(--green) }
 .legal { display:flex; justify-content:space-between; align-items:center; font-size:14px; gap:12px; color:var(--muted); padding:24px 0; border-top:1px solid var(--line) }
 .legal a { color:var(--ink); font-weight:600 }
 
+@media (max-width:1150px) {
+  nav { margin:0; gap:14px; font-size:15px }
+  .bar { gap:10px }
+  .bar .button { padding-inline:14px; gap:8px; font-size:15px }
+}
 @media (max-width:1100px) {
   .wrap { width:90% }
-  nav { margin:0; gap:24px }
+  .product-grid { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .featured-products .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .bar { height:80px }
   .actions { gap:12px }
   .button { padding-inline:19px; gap:12px; min-height:52px }
@@ -251,6 +290,18 @@ footer a:not(.brand):hover { color:var(--green) }
   .cta .button { flex:none }
 }
 @media (max-width:760px) {
+  .product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px 14px }
+  .product-heading,.filters { margin-bottom:26px }
+  .filters { gap:8px; margin-top:26px }
+  .filters button { font-size:14px; padding:9px 13px }
+  .product-open strong { font-size:21px; overflow-wrap:anywhere }
+  .product-open .icon { display:none }
+  .product-open span { font-size:10px; margin-top:12px }
+  .product-detail { grid-template-columns:100%; gap:22px; padding:18px 18px 26px }
+  .product-images { width:min(100%,340px); margin:auto; gap:8px }
+  .product-info .label { margin-bottom:14px }
+  .product-info p { font-size:16px; margin-top:12px }
+  .product-info .button { width:100%; margin-top:16px }
   .page-index .service-index>div:first-child { position:static }
   .guide>div:first-child p { max-width:none }
   .wrap { width:89% }

@@ -1,11 +1,13 @@
 import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import services from './services.mjs';
+import products from './products.mjs';
 
 const deploy = process.argv.includes('--deploy');
 const output = deploy ? 'dist' : '.';
 if (deploy) {
   mkdirSync(join(output, 'assets'), { recursive: true });
+  mkdirSync(join(output, 'assets/products'), { recursive: true });
   const files = [
     'site.js', 'style.css', 'assets/mark.svg', 'assets/dm-sans.woff2',
     'assets/OFL.txt', 'assets/newsreader-roman.woff2', 'assets/newsreader-italic.woff2', 'assets/newsreader-OFL.txt'
@@ -15,6 +17,7 @@ if (deploy) {
 
 const company = {
   name: 'DIGITAL DREAMWEAVERS LLC',
+  director: 'BREONA ORA MCPHERSON',
   email: 'digitaldreamweavers7@gmail.com',
   phone: '9540343435',
   entity: 'LC014725432',
@@ -28,6 +31,7 @@ const paths = {
   down: 'M12 3v18m-7-7 7 7 7-7',
   chevron: 'm6 9 6 6 6-6',
   up: 'M12 21V3m-7 7 7-7 7 7',
+  person: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1',
   mail: 'M2 6q0-2 2-2h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2ZM2 6l10 7L22 6',
   pin: 'M20 10q0 5-8 12Q4 15 4 10a8 8 0 0 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   phone: 'M8 3 10 8 7.5 10.5a14 14 0 0 0 6 6L16 14l5 2v4q0 2-3 1.5A19 19 0 0 1 2.5 6Q2 3 4 3Z'
@@ -50,6 +54,7 @@ const header = id => {
           <summary class="${services.some(s=>s.id===id)?'active':''}">Services ${icon('chevron')}</summary>
           <div>${links}</div>
         </details>
+        <a href="products.html"${current('products')}>Products</a>
         <a href="about.html"${current('about')}>About Us</a>
         <a href="contact.html"${current('contact')}>Contact</a>
       </nav>
@@ -61,7 +66,7 @@ const footer = `<footer>
   <div class="wrap">
     <div class="columns">
       <div>${brand}<p>${name}<br>Entity No. ${entity}</p></div>
-      <div><h2>Company</h2><a href="index.html">Home</a><a href="about.html">About Us</a><a href="contact.html">Contact</a></div>
+      <div><h2>Company</h2><a href="index.html">Home</a><a href="products.html">Products</a><a href="about.html">About Us</a><a href="contact.html">Contact</a></div>
       <div><h2>Services</h2>${links}</div>
       <div><h2>Get in touch</h2><a href="mailto:${email}">${email}</a><a href="tel:+1${phone}">${phone}</a><a href="${map}" target="_blank" rel="noopener">${address}</a></div>
     </div>
@@ -110,10 +115,40 @@ const questions = (heading, items) => `
     </div>
   </section>`;
 
+const categories = [...new Set(products.map(product => product.category))];
+const productGrid = items => `
+  <div class="product-grid">
+    ${items.map(({id, name, description, category}) => `
+      <article class="product" data-category="${category}">
+        <button type="button" class="product-open" aria-haspopup="dialog">
+          <img src="assets/products/${id}-1.webp" alt="" loading="lazy">
+          <span>${category}</span>
+          <strong>${name} ${icon('north')}</strong>
+        </button>
+        <template>
+          <div class="product-images">
+            ${[2,3,4].map(n => `<button type="button"><img src="assets/products/${id}-${n}.webp" alt="${name}, view ${n}"></button>`).join('')}
+          </div>
+          <div class="product-info">
+            ${label(category)}
+            <h2 id="product-title">${name}</h2>
+            <p>${description}</p>
+            ${button('contact.html?product='+id+'#inquiry', 'Request a quote')}
+          </div>
+        </template>
+      </article>`).join('')}
+  </div>
+  <dialog class="product-dialog" aria-labelledby="product-title">
+    <button type="button" class="close-product" aria-label="Close product details" autofocus>×</button>
+    <div class="product-detail"></div>
+  </dialog>`;
+
 // Check the page body only. The shared navigation and footer use the same logo.
 const usedPhotos = [];
 function collectPhotos(id, content) {
   for (const [, file] of content.matchAll(/<img\b[^>]*\bsrc="(assets\/[^"]+)"/g)) {
+    // The featured products use the same gallery as the full catalog.
+    if (id === 'products' && usedPhotos.some(photo => photo.id === 'index' && photo.file === file)) continue;
     const bytes = readFileSync(file);
     const previous = usedPhotos.find(photo => photo.bytes.equals(bytes));
     if (previous) {
@@ -145,7 +180,7 @@ function page(id, title, description, content) {
   ${header(id)}
   <main id="main">
     ${content}
-    ${id==='contact'||id==='index'?'':cta(id)}
+    ${id==='contact'||id==='index'||id==='products'?'':cta(id)}
   </main>
   ${footer}
 </body>
@@ -185,6 +220,14 @@ page('index', 'Digital Growth Agency', 'Digital DreamWeavers brings digital mark
       </div>
     </div>
   </section>
+  <section class="wrap scope featured-products">
+    ${label('Technology products')}
+    <div class="product-heading">
+      <h2>Computers &amp; <em>accessories.</em></h2>
+      ${button('products.html', 'View all '+products.length+' products', 'right')}
+    </div>
+    ${productGrid(products.slice(0,4))}
+  </section>
   <section class="wrap split">
     ${studio}
     <div>${label('About us')}<h2>A closer look at <em>how we work.</em></h2>
@@ -218,6 +261,17 @@ page('index', 'Digital Growth Agency', 'Digital DreamWeavers brings digital mark
     ['Can we start with just one service?', 'Yes. A business launching a class might only need a registration page and a way to confirm places. Once you know where the first students heard about it, you can decide whether to promote the next class through search ads, an email to past students or a link on your existing site.'],
     ['What should we bring to the first conversation?', 'A link to your site, a question customers often ask and one example of work you’d like to do more of are a good start. If you’re opening a new business, describe the first customer you hope to serve and how you’d like them to reach you.']
   ])}`);
+
+page('products', 'Technology Products', 'Browse laptops, mini PCs and computer accessories. View product photos and request a quote from Digital DreamWeavers.', `
+  <section class="wrap scope catalog">
+    ${label('Technology products')}
+    <h1>Computers &amp; <em>accessories.</em></h1>
+    <div class="filters" role="group" aria-label="Filter products">
+      <button type="button" data-category="" aria-pressed="true">All (${products.length})</button>
+      ${categories.map(category => `<button type="button" data-category="${category}" aria-pressed="false">${category}</button>`).join('')}
+    </div>
+    ${productGrid(products)}
+  </section>`);
 
 page('about', 'About Us', 'Learn why Digital DreamWeavers connects marketing, websites and automation for growing businesses.', `
   <section class="wrap about-intro">
@@ -291,8 +345,9 @@ for (const s of services) {
 page('contact', 'Contact Us', 'Get in touch with Digital DreamWeavers LLC in Saint Louis, Missouri about your next project.', `
   <section class="wrap split contact">
     <div>${label('Contact us')}<h1>Let’s <em>talk.</em></h1>
-      <p>Tell us a little about your business and what you’d like to change. A few sentences are enough to start a conversation, even if you’re still deciding which service you need.</p>
+      <p>Tell us about your project or ask for a product quote. For computer equipment, include the quantity and any specifications you need.</p>
       <address>
+        <div>${icon('person')}<span><b>Director</b>${company.director}</span></div>
         <a href="mailto:${email}">${icon('mail')}<span><b>Email</b>${email}</span></a>
         <a href="tel:+1${phone}">${icon('phone')}<span><b>Phone</b>${phone}</span></a>
         <a href="${map}" target="_blank" rel="noopener">${icon('pin')}<span><b>Address</b>${address}</span></a>
@@ -300,12 +355,17 @@ page('contact', 'Contact Us', 'Get in touch with Digital DreamWeavers LLC in Sai
       <p class="entity">${name}<br>Entity No. ${entity}</p>
     </div>
     <form id="inquiry" action="mailto:${email}" method="post" enctype="text/plain">
-      <h2>Tell us about your project</h2>
+      <h2>How can we help?</h2>
       <label>Your name<input name="sender" autocomplete="name" maxlength="80" required pattern=".*\\S.*" placeholder="Full name"></label>
       <label>Email address<input name="email" type="email" autocomplete="email" maxlength="150" required placeholder="you@company.com"></label>
-      <label>Service<select name="service">
+      <label>Service or product<select name="service">
         <option value="">General inquiry</option>
+        <optgroup label="Services">
         ${services.map(s=>`<option value="${s.id}">${s.title}</option>`).join('')}
+        </optgroup>
+        <optgroup label="Technology products" id="product-options">
+          ${products.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')}
+        </optgroup>
       </select></label>
       <label>Message<textarea name="message" rows="4" required maxlength="1000" placeholder="What can we help you with?"></textarea></label>
       <button class="button" type="submit">Continue to Email ${icon('north')}</button>
