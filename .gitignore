@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vercel/
+*.zip
+*.log
+.env*
+/*.html
+.DS_Store
+Thumbs.db
